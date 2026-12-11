@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ECOLENES – Eco Shopping Assistant</title>
+<meta name="claude:search" content="ECOLENES is an AI eco-friendly shopping assistant. Enter a product or photograph its label to get a sustainability score out of 100, a category breakdown, greenwashing flags, greener alternatives and a personal impact tracker. Similar to an eco-score or product sustainability checker.">
+<style>
+:root{--bg:#f6f8f5;--card:#fff;--ink:#16241b;--mute:#5a6b5f;--line:#dbe5dc;--g:#1f7a4d;--g2:#e3f3ea;--amb:#c98a12;--red:#c0392b;--pu:#6b2fa0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1812;--card:#17241c;--ink:#e8f1ea;--mute:#9db0a3;--line:#27382d;--g:#4cc58a;--g2:#1a3326;--amb:#e5a935;--red:#ef6b5c;--pu:#b78be0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1812;--card:#17241c;--ink:#e8f1ea;--mute:#9db0a3;--line:#27382d;--g:#4cc58a;--g2:#1a3326;--amb:#e5a935;--red:#ef6b5c;--pu:#b78be0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--g);color:#fff;display:grid;place-items:center;font-size:22px}
+h1{font-size:24px;margin:0;letter-spacing:.5px}
+.tag{color:var(--mute);font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:600}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--g);background:var(--g);color:#fff;padding:10px 16px;font-weight:600}
+button.sec{background:transparent;color:var(--g)}
+button:disabled{opacity:.5;cursor:wait}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--c,var(--g)) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring div{width:92px;height:92px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center}
+.ring b{font-size:30px;line-height:1}.ring small{color:var(--mute);font-size:11px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--g2);color:var(--g)}
+.bar{margin:8px 0}.bar span{display:flex;justify-content:space-between;font-size:14px}
+.bar i{display:block;height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:3px}
+.bar i u{display:block;height:100%;background:var(--g);border-radius:6px}
+.flag{border-left:4px solid var(--amb);padding:6px 10px;margin:8px 0;background:var(--bg);border-radius:0 8px 8px 0;font-size:14px}
+.flag.bad{border-color:var(--red)}.flag.ok{border-color:var(--g)}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.w{display:grid;grid-template-columns:130px 1fr 36px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.w input{padding:0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+.scroll{overflow-x:auto}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:110px;background:var(--g2);border-radius:10px;padding:10px;text-align:center}.stat b{font-size:22px;display:block;color:var(--g)}
+.note{font-size:12px;color:var(--mute)}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.hidden{display:none}
+
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#e8f5ec,#f6f8f5 55%,#dcefe2)}
+.auth-card{width:min(100%,430px);background:#fff;border:1px solid #dbe5dc;border-radius:22px;padding:30px;box-shadow:0 18px 55px rgba(22,60,38,.12);color:#16241b}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.auth-logo{width:48px;height:48px;border-radius:15px;background:#1f7a4d;color:#fff;display:grid;place-items:center;font-size:25px}
+.auth-card h1{font-size:25px;margin:0}.auth-card .sub{color:#5a6b5f;margin:3px 0 20px;font-size:14px}
+.auth-card label{display:block;font-size:13px;font-weight:650;color:#405447;margin:12px 0 5px}
+.auth-card input{width:100%;padding:12px;border:1px solid #cbd9ce;border-radius:10px;background:#f8fbf8;color:#16241b;font:inherit}
+.auth-card button{width:100%;margin-top:16px;padding:12px;border-radius:10px;background:#1f7a4d;color:#fff;border:0;font-weight:700}
+.auth-switch{font-size:14px;text-align:center;color:#5a6b5f;margin:17px 0 0}.auth-switch a{color:#1f7a4d;font-weight:700;cursor:pointer;text-decoration:underline}
+.auth-error{color:#b42318;font-size:13px;min-height:18px;margin-top:8px}
+.auth-note{font-size:11px;line-height:1.45;color:#718176;margin-top:18px}
+#appShell{display:none}.topbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 12px}
+#userEmail{font-size:12px;color:var(--mute)}#logoutBtn{padding:7px 12px;font-size:13px}
+
+
+#welcomeScreen{display:none;min-height:100vh;background:#123b28;color:#f2f4e8;position:relative;overflow:hidden}
+.welcome-inner{min-height:100vh;max-width:1180px;margin:auto;padding:clamp(28px,7vw,86px);display:flex;flex-direction:column;justify-content:space-between}
+.welcome-kicker{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#b8c8b7;margin:0 0 26px}
+.welcome-title{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(42px,7vw,86px);line-height:.98;letter-spacing:-2.5px;max-width:850px;margin:0 0 42px}
+.welcome-title em{color:#55d58a;font-weight:400}
+.welcome-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:32px;max-width:290px;padding:18px 22px;background:#d7f58e;color:#102b1d;border:0;border-radius:3px;font-size:11px;letter-spacing:1.2px;font-weight:700;cursor:pointer}
+.welcome-cta:hover{background:#c8ed78}
+.welcome-footer{margin-top:90px;color:#b8c8b7;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.welcome-footer p{margin:0 0 15px}
+.welcome-footer .welcome-links{display:flex;gap:22px;flex-wrap:wrap}
+.welcome-footer a{color:#d6e4d5;text-decoration:none}
+.welcome-footer a:hover{text-decoration:underline}
+@media(min-width:700px){.welcome-inner{padding-top:9vh;padding-bottom:7vh}.welcome-title{max-width:760px}}
+
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-screen">
+ <section class="auth-card">
+  <div class="auth-brand"><div class="auth-logo">🌿</div><div><h1>ECOLENES</h1><div style="font-size:12px;color:#5a6b5f">AI Eco Shopping Assistant</div></div></div>
+  <h2 id="authHeading">Welcome back</h2><p class="sub" id="authSub">Log in to make more conscious shopping choices.</p>
+  <form id="authForm">
+   <div id="nameField" style="display:none"><label for="authName">Full name</label><input id="authName" type="text" autocomplete="name" placeholder="Enter your name"></div>
+   <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+   <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter password (minimum 6 characters)" minlength="6" required>
+   <div class="auth-error" id="authError" role="alert"></div><button type="submit" id="authSubmit">Log in</button>
+  </form>
+  <p class="auth-switch"><span id="switchText">Don't have an account?</span> <a id="authSwitch">Create account</a></p>
+  <p class="auth-note">Demo sign-in: account details are saved in this browser only. This is not secure production authentication. Connect Firebase or Supabase before collecting real user accounts.</p>
+ </section>
+</div>
+
+<div id="welcomeScreen">
+ <main class="welcome-inner">
+  <section>
+   <p class="welcome-kicker">A more considered way to shop</p>
+   <h1 class="welcome-title">Let’s find your<br><em>next good thing.</em></h1>
+   <button id="startShoppingBtn" class="welcome-cta" type="button">
+    <span>START SHOPPING SMARTER</span><span aria-hidden="true">↗</span>
+   </button>
+  </section>
+  <footer class="welcome-footer">
+   <p>Notes for a more considered life</p>
+   <p id="welcomeUser"></p>
+   <p>© ECOLENES / 2026</p>
+   <p>Made for the curious &amp; considered</p>
+   <div class="welcome-links"><a href="#top" id="welcomeBackTop">BACK TO TOP ↑</a><a href="#" id="welcomeLogout">LOG OUT</a></div>
+  </footer>
+ </main>
+</div>
+
+<div id="appShell"><div class="topbar"><span id="userEmail"></span><button id="logoutBtn" class="sec" type="button">Log out</button></div>
+<div class="wrap">
+<header><div class="logo" aria-hidden="true">🌿</div><div><h1>ECOLENES</h1><p class="tag">AI eco-shopping assistant: scan, score, spot greenwashing, switch.</p></div></header>
+
+<div class="card">
+<h2>1. Tell ECOLENES about a product</h2>
+<div class="row">
+<div><label for="name">Product name &amp; brand</label><input id="name" placeholder="e.g. “Green Fresh” dish-wash liquid, 500 ml"></div>
+<div><label for="cat">Category</label><select id="cat"><option>Packaged food</option><option>Personal care</option><option>Home cleaning</option><option>Clothing</option><option>Electronics</option><option>Other</option></select></div>
+</div>
+<label for="claims">Label claims / description (paste what is written on the pack or website)</label>
+<textarea id="claims" placeholder="e.g. 100% eco-friendly, natural, green formula, planet-safe"></textarea>
+<div class="row">
+<div><label for="mat">Materials / ingredients</label><textarea id="mat" placeholder="e.g. virgin PET bottle, sodium lauryl sulfate, palm oil"></textarea></div>
+<div><label for="pack">Packaging &amp; certifications</label><textarea id="pack" placeholder="e.g. plastic bottle + plastic cap, no recycling mark, no certification"></textarea></div>
+</div>
+<label for="photo">…or upload a photo of the label (optional)</label>
+<input id="photo" type="file" accept="image/*">
+<div class="btns"><button id="go">Analyse sustainability</button><button class="sec" id="demo">Fill example</button></div>
+<div id="err" class="err" role="alert"></div>
+</div>
+
+<div id="result" class="hidden"></div>
+
+<div class="card">
+<h2>Your priorities</h2>
+<p class="note">Drag the sliders and the score updates instantly.</p>
+<div id="weights"></div>
+</div>
+
+<div class="card" id="cmpcard">
+<h2>Compare products</h2>
+<div class="scroll" id="cmp"><p class="note">Analyse 2 or more products to compare them side by side.</p></div>
+</div>
+
+<div class="card">
+<h2>My impact tracker</h2>
+<div class="stats"><div class="stat"><b id="s1">0</b>products checked</div><div class="stat"><b id="s2">0</b>greener switches</div><div class="stat"><b id="s3">0</b>avg. score</div></div>
+<p class="note">Stored only in this browser. Estimates are based on the details you enter; results can be wrong when data is missing.</p>
+</div>
+</div>
+</div><!-- appShell -->
+
+<script>
+
+(function(){
+ const $=id=>document.getElementById(id), screen=$('authScreen'), shell=$('appShell'), form=$('authForm');
+ let mode='login';
+ const users=()=>{try{return JSON.parse(localStorage.getItem('ecolenes_users')||'{}')}catch(e){return {}}};
+ function setMode(m){
+  mode=m; const signup=m==='signup'; $('authError').textContent='';
+  $('authHeading').textContent=signup?'Create your account':'Welcome back';
+  $('authSub').textContent=signup?'Join ECOLENES and make more conscious shopping choices.':'Log in to make more conscious shopping choices.';
+  $('nameField').style.display=signup?'block':'none'; $('authName').required=signup;
+  $('authPassword').autocomplete=signup?'new-password':'current-password';
+  $('authSubmit').textContent=signup?'Create account':'Log in';
+  $('switchText').textContent=signup?'Already have an account?':"Don't have an account?";
+  $('authSwitch').textContent=signup?'Log in':'Create account';
+ }
+ function enter(email){
+  localStorage.setItem('ecolenes_session',email);
+  $('userEmail').textContent=email;
+  $('welcomeUser').textContent='SIGNED IN AS ' + email;
+  screen.style.display='none';
+  shell.style.display='none';
+  $('welcomeScreen').style.display='block';
+ }
+ function openDashboard(){
+  $('welcomeScreen').style.display='none';
+  shell.style.display='block';
+ }
+ $('authSwitch').addEventListener('click',()=>setMode(mode==='login'?'signup':'login'));
+ form.addEventListener('submit',e=>{
+  e.preventDefault(); const email=$('authEmail').value.trim().toLowerCase(), password=$('authPassword').value, data=users();
+  if(mode==='signup'){
+   if(!$('authName').value.trim()){ $('authError').textContent='Please enter your name.'; return; }
+   if(data[email]){ $('authError').textContent='This email is already registered. Please log in.'; return; }
+   data[email]={name:$('authName').value.trim(),password}; localStorage.setItem('ecolenes_users',JSON.stringify(data)); enter(email);
+  }else{
+   if(!data[email]||data[email].password!==password){ $('authError').textContent='Incorrect email or password. Please try again or create an account.'; return; }
+   enter(email);
+  }
+  form.reset();
+ });
+ $('startShoppingBtn').addEventListener('click',openDashboard);
+ $('logoutBtn').addEventListener('click',()=>{localStorage.removeItem('ecolenes_session');shell.style.display='none';$('welcomeScreen').style.display='none';screen.style.display='grid';setMode('login');});
+ $('welcomeLogout').addEventListener('click',e=>{e.preventDefault();localStorage.removeItem('ecolenes_session');$('welcomeScreen').style.display='none';screen.style.display='grid';setMode('login');});
+ $('welcomeBackTop').addEventListener('click',e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});
+ const session=localStorage.getItem('ecolenes_session');
+ if(session&&users()[session]) enter(session); else {localStorage.removeItem('ecolenes_session');setMode('login');}
+})();
+
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var K=[['materials','Materials / ingredients'],['packaging','Packaging'],['certifications','Certifications'],['manufacturing','Manufacturing & transport'],['endOfLife','End of life']];
+var W={materials:30,packaging:25,certifications:20,manufacturing:15,endOfLife:10};
+var items=[],cur=null,sample=null,stats={checked:0,switches:0,sum:0};
+try{var sv=JSON.parse(localStorage.getItem('ecolenes')||'null');if(sv)stats=sv}catch(e){}
+function saveStats(){try{localStorage.setItem('ecolenes',JSON.stringify(stats))}catch(e){}}
+function showStats(){$('s1').textContent=stats.checked;$('s2').textContent=stats.switches;$('s3').textContent=stats.checked?Math.round(stats.sum/stats.checked):0}
+showStats();
+function total(b){var t=0,s=0;K.forEach(function(k){t+=(+b[k[0]]||0)*W[k[0]];s+=W[k[0]]});return s?Math.round(t/s):0}
+function col(v){return v>=70?'var(--g)':v>=40?'var(--amb)':'var(--red)'}
+function label(v){return v>=70?'Good choice':v>=40?'Average':'Poor'}
+function weights(){var h='';K.forEach(function(k){h+='<div class="w"><span>'+esc(k[1])+'</span><input type="range" min="0" max="50" value="'+W[k[0]]+'" data-k="'+k[0]+'" aria-label="'+esc(k[1])+' weight"><span id="wv-'+k[0]+'">'+W[k[0]]+'</span></div>'});$('weights').innerHTML=h;
+ Array.prototype.forEach.call($('weights').querySelectorAll('input'),function(r){r.oninput=function(){W[r.dataset.k]=+r.value;$('wv-'+r.dataset.k).textContent=r.value;if(cur)render(cur);compare()}})}
+weights();
+var VAGUE=['eco-friendly','eco friendly','green','natural','planet-safe','earth-friendly','sustainable','pure','clean','chemical-free','non-toxic','biodegradable','100%'];
+function localFlags(t){var l=(t||'').toLowerCase(),o=[];VAGUE.forEach(function(w){if(l.indexOf(w)>-1)o.push({claim:w,verdict:'vague',why:'Vague term with no standard meaning. Look for a named certification or test result.'})});return o}
+function render(r){
+ var sc=total(r.breakdown),h='<div class="card"><h2>2. Result for '+esc(r.name)+'</h2><div class="hero"><div class="ring" style="--p:'+sc+';--c:'+col(sc)+'"><div><b>'+sc+'</b><small>out of 100</small></div></div><div><span class="pill" style="color:'+col(sc)+'">'+label(sc)+'</span> <span class="pill">Confidence: '+esc(r.confidence||'low')+'</span><p>'+esc(r.summary||'')+'</p></div></div>';
+ K.forEach(function(k){var v=Math.max(0,Math.min(100,+r.breakdown[k[0]]||0));h+='<div class="bar"><span><span>'+esc(k[1])+' ('+W[k[0]]+'%)</span><b>'+v+'</b></span><i><u style="width:'+v+'%;background:'+col(v)+'"></u></i></div>'});
+ h+='<h2 style="margin-top:16px">Greenwashing check</h2>';
+ var f=r.flags||[];if(!f.length)h+='<p class="note">No questionable claims found.</p>';
+ f.forEach(function(x){var c=x.verdict==='unsupported'?'bad':x.verdict==='credible'?'ok':'';h+='<div class="flag '+c+'"><b>“'+esc(x.claim)+'”</b> · '+esc(x.verdict)+'<br>'+esc(x.why)+'</div>'});
+ if((r.positives||[]).length)h+='<h2 style="margin-top:14px">Good points</h2><ul>'+r.positives.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+ if((r.negatives||[]).length)h+='<h2 style="margin-top:14px">Concerns</h2><ul>'+r.negatives.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+ if((r.alternatives||[]).length){h+='<h2 style="margin-top:14px">Greener alternatives</h2><ul>'+r.alternatives.map(function(x){return '<li><b>'+esc(x.name)+'</b>: '+esc(x.why)+'</li>'}).join('')+'</ul><div class="btns"><button id="sw">I chose a greener option</button></div>'}
+ h+='<p class="note">'+esc(r.tip||'')+'</p></div>';
+ $('result').innerHTML=h;$('result').classList.remove('hidden');
+ var b=$('sw');if(b)b.onclick=function(){stats.switches++;saveStats();showStats();b.disabled=true;b.textContent='Added to your tracker ✓'}}
+function compare(){if(items.length<2){return}
+ var rows=['<th>Product</th>'],cells={};
+ var h='<table><tr><th></th>'+items.slice(-3).map(function(r){return '<th>'+esc(r.name)+'</th>'}).join('')+'</tr><tr><td><b>Overall</b></td>'+items.slice(-3).map(function(r){var s=total(r.breakdown);return '<td><b style="color:'+col(s)+'">'+s+'</b></td>'}).join('')+'</tr>';
+ K.forEach(function(k){h+='<tr><td>'+esc(k[1])+'</td>'+items.slice(-3).map(function(r){return '<td>'+(+r.breakdown[k[0]]||0)+'</td>'}).join('')+'</tr>'});
+ $('cmp').innerHTML=h+'</table><p class="note">Showing your last 3 products.</p>'}
+$('demo').onclick=function(){$('name').value='Green Fresh dish-wash liquid 500 ml';$('cat').value='Home cleaning';$('claims').value='100% eco-friendly, natural green formula, planet-safe';$('mat').value='Virgin PET bottle, sodium lauryl sulfate, synthetic fragrance, palm-oil based surfactants';$('pack').value='Plastic bottle with plastic pump, mixed plastics, no recycling mark, no certification'};
+function prompt(i,hasImg){return 'You are ECOLENES, an honest sustainability analyst for Indian shoppers. Evaluate ONLY from the details given'+(hasImg?' and the attached label photo':'')+'. Never invent certifications or facts; if information is missing, lower confidence and say so. Score each category 0-100 (higher = more sustainable): materials, packaging, certifications, manufacturing (origin and transport), endOfLife (recyclability, repairability, biodegradability). A green claim with no named certification is "unsupported" or "vague"; use "credible" only if a real certification or standard is named. Suggest 3 alternatives as product TYPES or approaches (for example refill pouch, concentrated powder, bar soap, BIS Ecomark-labelled option), never invented brand names. Reply with JSON only: {"name":string,"confidence":"low"|"medium"|"high","summary":string (max 30 words),"breakdown":{"materials":n,"packaging":n,"certifications":n,"manufacturing":n,"endOfLife":n},"flags":[{"claim":string,"verdict":"vague"|"unsupported"|"credible","why":string}],"positives":[string],"negatives":[string],"alternatives":[{"name":string,"why":string}],"tip":string (one practical impact tip)}.\n\nProduct: '+i.name+'\nCategory: '+i.cat+'\nClaims: '+i.claims+'\nMaterials: '+i.mat+'\nPackaging and certifications: '+i.pack}
+$('go').onclick=async function(){
+ $('err').textContent='';var i={name:$('name').value.trim(),cat:$('cat').value,claims:$('claims').value.trim(),mat:$('mat').value.trim(),pack:$('pack').value.trim()},file=$('photo').files[0];
+ if(!i.name&&!file){$('err').textContent='Please enter a product name or upload a label photo.';return}
+ if(!i.name)i.name='Product from photo';
+ var btn=$('go');btn.disabled=true;btn.textContent='Analysing…';
+ try{
+  if(!sample)sample=await claude.use('sample');
+  if(!sample){var f=localFlags(i.claims);$('err').textContent='AI analysis needs the claude.ai viewer. Showing a basic claim check only.';$('result').innerHTML='<div class="card"><h2>Basic claim check</h2>'+(f.length?f.map(function(x){return '<div class="flag"><b>“'+esc(x.claim)+'”</b> · vague<br>'+esc(x.why)+'</div>'}).join(''):'<p class="note">No vague terms found.</p>')+'</div>';$('result').classList.remove('hidden');return}
+  var opts={};if(file){var lim=await sample.limits();if(lim&&lim.images)opts.images=[file]}
+  var r=await sample.json(prompt(i,!!opts.images),opts);
+  if(!r||!r.breakdown)throw new Error('bad');
+  r.name=r.name||i.name;cur=r;items.push(r);stats.checked++;stats.sum+=total(r.breakdown);saveStats();showStats();render(r);compare();$('result').scrollIntoView({behavior:'smooth'})
+ }catch(e){$('err').textContent=(e&&e.code==='not_granted')?'Permission was declined, so AI analysis is off.':(e&&e.code==='rate_limited')?'Too many requests. Please wait a moment.':'Could not analyse this product. Please try again with more details.'}
+ finally{btn.disabled=false;btn.textContent='Analyse sustainability'}};
+})();
+</script>
+</body>
+</html>
